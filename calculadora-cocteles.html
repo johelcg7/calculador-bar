@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Cócteles "El Papu"</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f3ed;
+  --surface: #ffffff;
+  --surface2: #f0ebe3;
+  --border: #e0d8cc;
+  --ink: #1a1612;
+  --ink2: #5a5040;
+  --accent: #b84a2e;
+  --accent2: #d4763a;
+  --gold: #c49a3c;
+  --green: #3a7a55;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+}
+.page { max-width: 1100px; margin: 0 auto; padding: 44px 20px 100px; }
+
+/* Header */
+header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 44px;
+  padding-bottom: 32px;
+  border-bottom: 2px solid var(--ink);
+}
+.eyebrow { font-size: 10px; letter-spacing: 5px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(40px, 5vw, 68px); font-weight: 700; line-height: 0.95; }
+h1 em { font-style: italic; color: var(--accent); }
+.header-sub { font-size: 12px; color: var(--ink2); line-height: 1.7; max-width: 200px; text-align: right; }
+
+/* Personas bar */
+.personas-bar {
+  display: flex; align-items: center; gap: 0;
+  background: var(--ink); color: #f7f3ed;
+  border-radius: 14px; padding: 16px 28px;
+  margin-bottom: 44px; flex-wrap: wrap; gap: 16px;
+}
+.pb-block { display: flex; align-items: center; gap: 12px; }
+.pb-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.5; flex-shrink: 0; }
+.pb-num { font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 700; min-width: 44px; text-align: center; line-height: 1; }
+.p-btn {
+  width: 32px; height: 32px; border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.08);
+  color: #f7f3ed; font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.p-btn:hover { background: rgba(255,255,255,0.18); }
+.pb-unit { font-size: 12px; opacity: 0.45; }
+.pb-divider { width: 1px; height: 36px; background: rgba(255,255,255,0.12); }
+.pb-total { margin-left: auto; font-size: 12px; opacity: 0.4; font-style: italic; font-family: 'Cormorant Garamond', serif; font-size: 16px; }
+
+/* Section */
+.section-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+.section-head h2 { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; }
+.section-head .count { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink2); opacity: 0.55; }
+
+/* Selected chips */
+.chips-bar { display: flex; gap: 7px; flex-wrap: wrap; min-height: 34px; align-items: center; margin-bottom: 36px; }
+.chip {
+  background: var(--accent); color: white;
+  font-size: 11px; padding: 4px 10px 4px 9px;
+  border-radius: 20px; font-weight: 500; cursor: pointer;
+  transition: background 0.15s; display: flex; align-items: center; gap: 4px;
+}
+.chip:hover { background: #9c3820; }
+.chip .x { opacity: 0.65; font-size: 14px; line-height: 1; }
+.chips-empty { font-size: 12px; color: var(--ink2); opacity: 0.45; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+
+/* Cat group */
+.cat-group { margin-bottom: 32px; }
+.cat-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; margin-bottom: 11px; }
+.cocktails-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 9px; }
+
+/* Card */
+.c-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 11px; padding: 14px; cursor: pointer;
+  transition: all 0.16s ease; user-select: none; position: relative;
+}
+.c-card:hover { border-color: #c0b0a0; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.07); }
+.c-card.selected { border-color: var(--accent); background: #fef8f5; box-shadow: 0 3px 14px rgba(184,74,46,0.1); }
+.c-check {
+  display: none; position: absolute; top: 9px; right: 10px;
+  width: 18px; height: 18px; background: var(--accent); color: white;
+  border-radius: 50%; font-size: 10px; font-weight: 700;
+  align-items: center; justify-content: center; line-height: 1;
+}
+.c-card.selected .c-check { display: flex; }
+.c-emoji { font-size: 22px; margin-bottom: 7px; display: block; }
+.c-name { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 600; line-height: 1.25; margin-bottom: 3px; }
+.c-base { font-size: 10px; color: var(--ink2); opacity: 0.55; }
+
+/* Layout */
+.layout { display: grid; grid-template-columns: 1fr 350px; gap: 28px; align-items: start; margin-top: 44px; }
+
+/* Shopping panel */
+.s-panel {
+  background: var(--ink); border-radius: 16px;
+  padding: 28px; color: #f7f3ed; position: sticky; top: 20px;
+}
+.sp-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.sp-sub { font-size: 10px; opacity: 0.4; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 22px; }
+.sp-empty { text-align: center; padding: 36px 0; opacity: 0.3; font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic; }
+
+.p-cat { margin-bottom: 18px; }
+.p-cat-name { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.p-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  gap: 8px; animation: popIn 0.22s ease;
+}
+@keyframes popIn { from { opacity:0; transform:translateX(5px); } to { opacity:1; transform:translateX(0); } }
+.p-row:last-child { border-bottom: none; }
+.p-name { font-size: 12.5px; color: rgba(247,243,237,0.82); flex: 1; line-height: 1.4; }
+.p-qty { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600; color: #f7f3ed; white-space: nowrap; }
+.p-unit { font-size: 10px; opacity: 0.4; font-family: 'Outfit', sans-serif; font-weight: 400; margin-left: 2px; }
+
+.sp-summary { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
+.sum-row { display: flex; justify-content: space-between; font-size: 11.5px; color: rgba(247,243,237,0.45); padding: 3px 0; }
+.sum-row strong { color: rgba(247,243,237,0.88); font-weight: 500; }
+
+.sp-actions { display: flex; gap: 8px; margin-top: 18px; }
+.sa-btn {
+  flex: 1; padding: 10px 0; border-radius: 8px;
+  font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: none; letter-spacing: 0.4px; transition: all 0.15s;
+}
+.sa-out { background: rgba(255,255,255,0.06); color: rgba(247,243,237,0.6); border: 1px solid rgba(255,255,255,0.1); }
+.sa-out:hover { background: rgba(255,255,255,0.11); }
+.sa-pri { background: var(--accent); color: white; }
+.sa-pri:hover { background: #9c3820; transform: translateY(-1px); box-shadow: 0 5px 16px rgba(184,74,46,0.3); }
+
+.tip { background: rgba(196,154,60,0.08); border: 1px solid rgba(196,154,60,0.2); border-radius: 9px; padding: 12px 14px; display: flex; gap: 9px; margin-top: 10px; font-size: 11px; color: rgba(247,243,237,0.48); line-height: 1.6; }
+.tip strong { color: var(--gold); font-weight: 500; }
+
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; }
+  header { grid-template-columns: 1fr; }
+  .header-sub { text-align: left; max-width: none; }
+  .s-panel { position: static; }
+}
+@media print {
+  .cocktails-grid, .chips-bar, .personas-bar, .section-head, .cat-group, .layout > *:first-child { display: none !important; }
+  .layout { grid-template-columns: 1fr; }
+  .s-panel { background: white; color: black; border: 1px solid #ccc; }
+  .sp-title, .sp-sub, .p-cat-name { color: black !important; }
+  .p-name, .p-qty { color: black !important; opacity: 1 !important; }
+  .sp-actions, .tip { display: none; }
+}
+
+/* ── Cócteles Especiales ── */
+.custom-section { margin-top: 52px; padding-top: 40px; border-top: 1.5px dashed var(--border); }
+.custom-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+.custom-head h2 { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; }
+.custom-badge { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; background: var(--accent); color: white; padding: 3px 9px; border-radius: 10px; font-weight: 600; }
+.custom-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+.custom-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+.custom-card.active { border-color: var(--accent); background: #fef8f5; }
+.custom-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.custom-name-input { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; border: none; border-bottom: 1.5px solid var(--border); background: transparent; color: var(--ink); padding: 2px 6px; flex: 1; min-width: 160px; outline: none; transition: border-color 0.15s; }
+.custom-name-input:focus { border-color: var(--accent); }
+.custom-name-input::placeholder { color: var(--ink2); opacity: 0.4; font-style: italic; }
+.custom-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink2); cursor: pointer; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; transition: all 0.15s; user-select: none; white-space: nowrap; font-family: 'Outfit', sans-serif; font-weight: 500; }
+.custom-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.custom-toggle.on { background: var(--accent); color: white; border-color: var(--accent); }
+.custom-delete { margin-left: auto; width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--ink2); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+.custom-delete:hover { border-color: #c0392b; color: #c0392b; background: #fff0ee; }
+.ing-list { display: flex; flex-direction: column; gap: 8px; }
+.ing-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ing-input { font-family: 'Outfit', sans-serif; font-size: 13px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 7px 10px; outline: none; transition: border-color 0.15s; }
+.ing-input:focus { border-color: var(--accent); }
+.ing-input.i-name { flex: 1; min-width: 130px; }
+.ing-input.i-amt { width: 72px; text-align: right; }
+.ing-select { font-family: 'Outfit', sans-serif; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink2); padding: 7px 8px; outline: none; cursor: pointer; }
+.ing-remove { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--ink2); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+.ing-remove:hover { border-color: #c0392b; color: #c0392b; }
+.add-ing-btn { display: flex; align-items: center; gap: 6px; font-size: 11px; font-family: 'Outfit', sans-serif; color: var(--ink2); background: none; border: 1px dashed var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: all 0.15s; margin-top: 4px; }
+.add-ing-btn:hover { border-color: var(--accent); color: var(--accent); }
+.add-custom-btn { display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; background: var(--surface); border: 1.5px dashed var(--border); color: var(--ink2); border-radius: 14px; padding: 14px 20px; cursor: pointer; transition: all 0.2s; width: 100%; justify-content: center; }
+.add-custom-btn:hover { border-color: var(--accent); color: var(--accent); background: #fff8f5; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div>
+    <div class="eyebrow">Planificador de Bar "El Papu"</div>
+    <h1>Lista de<br><em>Compras</em></h1>
+  </div>
+  <div class="header-sub">Selecciona los cócteles y ajusta el número de personas. La lista se calcula sola.</div>
+</header>
+
+<div class="personas-bar">
+  <div class="pb-block">
+    <span class="pb-label">👥 Personas</span>
+    <button class="p-btn" onclick="cambiar('p',-5)">−</button>
+    <div class="pb-num" id="n-p">20</div>
+    <button class="p-btn" onclick="cambiar('p',5)">+</button>
+    <span class="pb-unit">personas</span>
+  </div>
+  <div class="pb-divider"></div>
+  <div class="pb-block">
+    <span class="pb-label">🥃 Tragos/persona</span>
+    <button class="p-btn" onclick="cambiar('t',-1)">−</button>
+    <div class="pb-num" id="n-t">3</div>
+    <button class="p-btn" onclick="cambiar('t',1)">+</button>
+  </div>
+  <div class="pb-total">Total: <span id="n-total">0</span> tragos</div>
+</div>
+
+<div class="layout">
+  <div>
+    <div class="section-head">
+      <h2>Cócteles</h2>
+      <span class="count" id="sel-count">0 seleccionados</span>
+    </div>
+    <div class="chips-bar" id="chips-bar"><span class="chips-empty">Toca un cóctel para agregarlo</span></div>
+    <div id="cats"></div>
+  </div>
+
+  <div class="s-panel">
+    <div class="sp-title">🛒 Lista de Compras</div>
+    <div class="sp-sub" id="sp-sub">Selecciona cócteles</div>
+    <div id="sp-body"><div class="sp-empty">Ningún cóctel<br>seleccionado aún</div></div>
+    <div class="sp-actions">
+      <button class="sa-btn sa-out" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="sa-btn sa-pri" id="copy-btn" onclick="copiar()">📋 Copiar lista</button>
+    </div>
+    <div class="tip"><span>💡</span><span id="tip-txt"><strong>Extra:</strong> 10–15% más de licores, <strong>10 kg</strong> hielo, limones de más.</span></div>
+  </div>
+</div>
+
+
+<!-- Cócteles Especiales -->
+<div class="custom-section" id="custom-section">
+  <div class="custom-head">
+    <h2>Cócteles Especiales</h2>
+    <span class="custom-badge">✦ Tu receta</span>
+  </div>
+  <div class="custom-list" id="custom-list"></div>
+  <button class="add-custom-btn" onclick="addCustom()">＋ Agregar cóctel especial</button>
+</div>
+</div>
+<script>
+let personas = 20, tpp = 3;
+const sel = new Set();
+
+const CATS = [
+  { nombre:'Piscos & Peruanos', color:'#c49a3c', items:[
+    { id:'chilcano', nombre:'Chilcano Clásico', emoji:'🍋', base:'Pisco',
+      ing:[{c:'Pisco',n:'Pisco quebranta',ml:60},{c:'Complementos',n:'Ginger ale',ml:120},{c:'Frutas',n:'Jugo de limón',ml:15,jml:30},{c:'Extras',n:'Angostura bitters',ml:2}],
+      garnish:[{n:'Rodaja de limón',x:1}]},
+    { id:'chilcanoM', nombre:'Chilcano Maracuyá', emoji:'🌼', base:'Pisco',
+      ing:[{c:'Pisco',n:'Pisco quebranta',ml:60},{c:'Complementos',n:'Ginger ale',ml:80},{c:'Frutas',n:'Maracuyá (pulpa)',ml:45},{c:'Frutas',n:'Jugo de limón',ml:8,jml:30},{c:'Jarabes',n:'Jarabe simple',ml:15}],
+      garnish:[{n:'Rodaja de limón',x:1},{n:'Semilla de maracuyá (decoración)',x:1}]},
+    { id:'pisco_sour', nombre:'Pisco Sour', emoji:'🥚', base:'Pisco',
+      ing:[{c:'Pisco',n:'Pisco quebranta',ml:75},{c:'Frutas',n:'Jugo de limón',ml:30,jml:30},{c:'Jarabes',n:'Jarabe simple',ml:20},{c:'Extras',n:'Clara de huevo',x:0.5},{c:'Extras',n:'Angostura bitters',ml:1}],
+      garnish:[{n:'Gotas de angostura (decoración)',x:3}]},
+    { id:'algarrobina', nombre:'Algarrobina', emoji:'🤎', base:'Pisco',
+      ing:[{c:'Pisco',n:'Pisco acholado',ml:60},{c:'Extras',n:'Algarrobina',ml:30},{c:'Lácteos',n:'Leche evaporada',ml:60},{c:'Extras',n:'Yema de huevo',x:1},{c:'Jarabes',n:'Azúcar',ml:10}],
+      garnish:[{n:'Canela en polvo (espolvorear)',x:1}]},
+    { id:'machu', nombre:'Machu Picchu', emoji:'🏔️', base:'Pisco',
+      ing:[{c:'Pisco',n:'Pisco Italia',ml:45},{c:'Mixers',n:'Jugo de naranja',ml:60},{c:'Mixers',n:'Jugo de piña',ml:30},{c:'Complementos',n:'Ginger ale',ml:30},{c:'Frutas',n:'Granadina',ml:10}],
+      garnish:[{n:'Rodaja de naranja',x:1},{n:'Cereza al marrasquino',x:1}]},
+  ]},
+  { nombre:'Rones & Tropicales', color:'#d4763a', items:[
+    { id:'cuba_libre', nombre:'Cuba Libre', emoji:'🥤', base:'Ron',
+      ing:[{c:'Ron',n:'Ron blanco / dorado',ml:60},{c:'Complementos',n:'Coca-Cola',ml:150},{c:'Frutas',n:'Jugo de limón',ml:8,jml:30}],
+      garnish:[{n:'Rodaja de limón',x:1}]},
+    { id:'mojito', nombre:'Mojito', emoji:'🌿', base:'Ron',
+      ing:[{c:'Ron',n:'Ron blanco',ml:50},{c:'Frutas',n:'Jugo de limón',ml:20,jml:30},{c:'Jarabes',n:'Azúcar',x:1.5},{c:'Extras',n:'Hojas de menta',x:8},{c:'Complementos',n:'Agua con gas',ml:90}],
+      garnish:[{n:'Rama de menta fresca',x:1},{n:'Rodaja de limón',x:1}]},
+    { id:'daiquiri', nombre:'Daiquiri', emoji:'🍓', base:'Ron',
+      ing:[{c:'Ron',n:'Ron blanco',ml:60},{c:'Frutas',n:'Jugo de limón',ml:25,jml:30},{c:'Jarabes',n:'Jarabe simple',ml:15}],
+      garnish:[{n:'Twist de limón',x:1}]},
+    { id:'pina_colada', nombre:'Piña Colada', emoji:'🍍', base:'Ron',
+      ing:[{c:'Ron',n:'Ron blanco',ml:50},{c:'Mixers',n:'Jugo de piña',ml:90},{c:'Lácteos',n:'Crema de coco',ml:30}],
+      garnish:[{n:'Rodaja de piña',x:1},{n:'Cereza al marrasquino',x:1}]},
+    { id:'mai_tai', nombre:'Mai Tai', emoji:'🌺', base:'Ron',
+      ing:[{c:'Ron',n:'Ron añejo',ml:45},{c:'Ron',n:'Ron blanco',ml:30},{c:'Frutas',n:'Jugo de limón',ml:20,jml:30},{c:'Extras',n:'Triple sec / Cointreau',ml:15},{c:'Jarabes',n:'Jarabe de orgeat',ml:15}],
+      garnish:[{n:'Rama de menta',x:1},{n:'Rodaja de naranja',x:1},{n:'Cereza al marrasquino',x:1}]},
+    { id:'dark_stormy', nombre:'Dark & Stormy', emoji:'⛈️', base:'Ron',
+      ing:[{c:'Ron',n:'Ron oscuro / añejo',ml:60},{c:'Complementos',n:'Ginger beer',ml:120},{c:'Frutas',n:'Jugo de limón',ml:8,jml:30}],
+      garnish:[{n:'Rodaja de limón',x:1}]},
+  ]},
+  { nombre:'Whisky & Bourbon', color:'#a0521e', items:[
+    { id:'whisky_solo', nombre:'Whisky en las Rocas', emoji:'🥃', base:'Whisky',
+      ing:[{c:'Whisky',n:'Whisky (Scotch o Bourbon)',ml:60}],
+      garnish:[]},
+    { id:'old_fashioned', nombre:'Old Fashioned', emoji:'🍊', base:'Bourbon',
+      ing:[{c:'Whisky',n:'Bourbon o Rye',ml:60},{c:'Jarabes',n:'Jarabe simple',ml:5},{c:'Extras',n:'Angostura bitters',ml:3},{c:'Frutas',n:'Naranja (cáscara)',x:0.25}],
+      garnish:[{n:'Twist de naranja',x:1},{n:'Cereza al marrasquino',x:1}]},
+    { id:'manhattan', nombre:'Manhattan', emoji:'🍒', base:'Bourbon',
+      ing:[{c:'Whisky',n:'Rye whisky o Bourbon',ml:60},{c:'Vermut',n:'Vermut rojo',ml:30},{c:'Extras',n:'Angostura bitters',ml:2}],
+      garnish:[{n:'Cereza al marrasquino',x:1},{n:'Twist de naranja',x:1}]},
+    { id:'whisky_sour', nombre:'Whisky Sour', emoji:'🍋', base:'Whisky',
+      ing:[{c:'Whisky',n:'Bourbon',ml:60},{c:'Frutas',n:'Jugo de limón',ml:25,jml:30},{c:'Jarabes',n:'Jarabe simple',ml:20},{c:'Extras',n:'Clara de huevo',x:0.5}],
+      garnish:[{n:'Rodaja de limón',x:1},{n:'Cereza al marrasquino',x:1}]},
+    { id:'highball', nombre:'Whisky Highball', emoji:'🫧', base:'Whisky',
+      ing:[{c:'Whisky',n:'Whisky japonés o Scotch',ml:45},{c:'Complementos',n:'Agua con gas',ml:150}],
+      garnish:[{n:'Twist de limón',x:1}]},
+    { id:'mint_julep', nombre:'Mint Julep', emoji:'🌱', base:'Bourbon',
+      ing:[{c:'Whisky',n:'Bourbon',ml:60},{c:'Jarabes',n:'Jarabe simple',ml:15},{c:'Extras',n:'Hojas de menta',x:8}],
+      garnish:[{n:'Rama de menta fresca',x:1}]},
+  ]},
+  { nombre:'Gin', color:'#3a7a55', items:[
+    { id:'gin_tonic', nombre:'Gin & Tonic', emoji:'🌿', base:'Gin',
+      ing:[{c:'Gin',n:'Gin',ml:50},{c:'Complementos',n:'Agua tónica',ml:150},{c:'Frutas',n:'Jugo de limón',ml:8,jml:30}],
+      garnish:[{n:'Rodaja de limón o pepino',x:1},{n:'Ramita de romero o enebro',x:1}]},
+    { id:'negroni', nombre:'Negroni', emoji:'🔴', base:'Gin',
+      ing:[{c:'Gin',n:'Gin',ml:30},{c:'Vermut',n:'Vermut rojo',ml:30},{c:'Extras',n:'Campari',ml:30}],
+      garnish:[{n:'Twist de naranja',x:1}]},
+    { id:'gimlet', nombre:'Gimlet', emoji:'🍈', base:'Gin',
+      ing:[{c:'Gin',n:'Gin',ml:60},{c:'Frutas',n:'Jugo de limón',ml:20,jml:30},{c:'Jarabes',n:'Jarabe simple',ml:15}],
+      garnish:[{n:'Rodaja de limón',x:1}]},
+    { id:'tom_collins', nombre:'Tom Collins', emoji:'🍋', base:'Gin',
+      ing:[{c:'Gin',n:'Gin',ml:45},{c:'Frutas',n:'Jugo de limón',ml:25,jml:30},{c:'Jarabes',n:'Jarabe simple',ml:15},{c:'Complementos',n:'Agua con gas',ml:90}],
+      garnish:[{n:'Rodaja de limón',x:1},{n:'Cereza al marrasquino',x:1}]},
+    { id:'martinez', nombre:'Martínez', emoji:'🫒', base:'Gin',
+      ing:[{c:'Gin',n:'Gin añejo',ml:45},{c:'Vermut',n:'Vermut rojo dulce',ml:45},{c:'Extras',n:'Maraschino',ml:5},{c:'Extras',n:'Angostura bitters',ml:2}],
+      garnish:[{n:'Twist de limón',x:1}]},
+    { id:'clover_club', nombre:'Clover Club', emoji:'🩷', base:'Gin',
+      ing:[{c:'Gin',n:'Gin',ml:45},{c:'Frutas',n:'Jugo de limón',ml:15,jml:30},{c:'Jarabes',n:'Jarabe de frambuesa',ml:20},{c:'Extras',n:'Clara de huevo',x:0.5}],
+      garnish:[{n:'3 frambuesas frescas',x:3}]},
+  ]},
+  { nombre:'Vodka', color:'#5580a0', items:[
+    { id:'vodka_tonic', nombre:'Vodka Tonic', emoji:'🍸', base:'Vodka',
+      ing:[{c:'Vodka',n:'Vodka',ml:50},{c:'Complementos',n:'Agua tónica',ml:150},{c:'Frutas',n:'Jugo de limón',ml:8,jml:30}],
+      garnish:[{n:'Rodaja de limón',x:1}]},
+    { id:'screwdriver', nombre:'Screwdriver', emoji:'🍊', base:'Vodka',
+      ing:[{c:'Vodka',n:'Vodka',ml:50},{c:'Mixers',n:'Jugo de naranja',ml:150}],
+      garnish:[{n:'Rodaja de naranja',x:1}]},
+    { id:'moscow_mule', nombre:'Moscow Mule', emoji:'🫚', base:'Vodka',
+      ing:[{c:'Vodka',n:'Vodka',ml:50},{c:'Complementos',n:'Ginger beer',ml:120},{c:'Frutas',n:'Jugo de limón',ml:15,jml:30}],
+      garnish:[{n:'Rodaja de limón',x:1},{n:'Ramita de menta',x:1}]},
+    { id:'cosmopolitan', nombre:'Cosmopolitan', emoji:'🩷', base:'Vodka',
+      ing:[{c:'Vodka',n:'Vodka cítrico',ml:40},{c:'Extras',n:'Triple sec / Cointreau',ml:15},{c:'Frutas',n:'Jugo de limón',ml:15,jml:30},{c:'Mixers',n:'Jugo de arándano',ml:30}],
+      garnish:[{n:'Twist de limón',x:1}]},
+    { id:'bloody_mary', nombre:'Bloody Mary', emoji:'🍅', base:'Vodka',
+      ing:[{c:'Vodka',n:'Vodka',ml:45},{c:'Mixers',n:'Jugo de tomate',ml:120},{c:'Extras',n:'Worcestershire',ml:5},{c:'Extras',n:'Tabasco',ml:2},{c:'Frutas',n:'Jugo de limón',ml:10,jml:30}],
+      garnish:[{n:'Tallo de apio',x:1},{n:'Rodaja de limón',x:1},{n:'Sal gruesa (borde vaso)',x:1}]},
+    { id:'espresso_martini', nombre:'Espresso Martini', emoji:'☕', base:'Vodka',
+      ing:[{c:'Vodka',n:'Vodka',ml:50},{c:'Extras',n:'Licor de café (Kahlúa)',ml:25},{c:'Extras',n:'Espresso frío',ml:30}],
+      garnish:[{n:'3 granos de café',x:3}]},
+  ]},
+  { nombre:'Tequila & Mezcal', color:'#8a6a30', items:[
+    { id:'margarita', nombre:'Margarita', emoji:'🟡', base:'Tequila',
+      ing:[{c:'Tequila',n:'Tequila blanco',ml:50},{c:'Extras',n:'Triple sec / Cointreau',ml:20},{c:'Frutas',n:'Jugo de limón',ml:25,jml:30}],
+      garnish:[{n:'Rodaja de limón',x:1},{n:'Sal gruesa (borde vaso)',x:1}]},
+    { id:'paloma', nombre:'Paloma', emoji:'🩶', base:'Tequila',
+      ing:[{c:'Tequila',n:'Tequila blanco',ml:50},{c:'Complementos',n:'Refresco de pomelo',ml:150},{c:'Frutas',n:'Jugo de limón',ml:10,jml:30}],
+      garnish:[{n:'Rodaja de toronja/pomelo',x:1},{n:'Sal gruesa (borde vaso)',x:1}]},
+    { id:'tequila_sunrise', nombre:'Tequila Sunrise', emoji:'🌅', base:'Tequila',
+      ing:[{c:'Tequila',n:'Tequila',ml:45},{c:'Mixers',n:'Jugo de naranja',ml:90},{c:'Frutas',n:'Granadina',ml:15}],
+      garnish:[{n:'Rodaja de naranja',x:1},{n:'Cereza al marrasquino',x:1}]},
+    { id:'tommy_margarita', nombre:"Tommy's Margarita", emoji:'🌵', base:'Tequila',
+      ing:[{c:'Tequila',n:'Tequila reposado',ml:60},{c:'Frutas',n:'Jugo de limón',ml:25,jml:30},{c:'Jarabes',n:'Jarabe de agave',ml:15}],
+      garnish:[{n:'Rodaja de limón',x:1},{n:'Sal gruesa (borde vaso)',x:1}]},
+  ]},
+  { nombre:'Espumantes & Vinos', color:'#7a4090', items:[
+    { id:'aperol_spritz', nombre:'Aperol Spritz', emoji:'🧡', base:'Prosecco',
+      ing:[{c:'Espumante',n:'Prosecco',ml:90},{c:'Extras',n:'Aperol',ml:60},{c:'Complementos',n:'Agua con gas',ml:30},{c:'Frutas',n:'Naranja (rueda)',x:0.25}],
+      garnish:[{n:'Rodaja de naranja',x:1}]},
+    { id:'mimosa', nombre:'Mimosa', emoji:'🥂', base:'Champagne',
+      ing:[{c:'Espumante',n:'Champagne / Cava',ml:90},{c:'Mixers',n:'Jugo de naranja',ml:90}],
+      garnish:[{n:'Twist de naranja',x:1}]},
+    { id:'bellini', nombre:'Bellini', emoji:'🍑', base:'Prosecco',
+      ing:[{c:'Espumante',n:'Prosecco',ml:90},{c:'Frutas',n:'Puré de durazno',ml:45}],
+      garnish:[{n:'Rodaja de durazno fresco',x:1}]},
+    { id:'kir_royale', nombre:'Kir Royale', emoji:'🫐', base:'Champagne',
+      ing:[{c:'Espumante',n:'Champagne / Cava',ml:120},{c:'Extras',n:'Crème de cassis',ml:15}],
+      garnish:[{n:'Frambuesa o mora fresca',x:2}]},
+  ]},
+  { nombre:'Sin Alcohol', color:'#4a8090', items:[
+    { id:'shirley', nombre:'Shirley Temple', emoji:'🌸', base:'Sin alcohol',
+      ing:[{c:'Complementos',n:'Ginger ale',ml:150},{c:'Frutas',n:'Granadina',ml:20},{c:'Mixers',n:'Jugo de naranja',ml:60},{c:'Frutas',n:'Naranja (rueda)',x:0.25}],
+      garnish:[{n:'Cereza al marrasquino',x:1},{n:'Rodaja de naranja',x:1}]},
+    { id:'virgin_mojito', nombre:'Virgin Mojito', emoji:'🍃', base:'Sin alcohol',
+      ing:[{c:'Frutas',n:'Jugo de limón',ml:20,jml:30},{c:'Jarabes',n:'Azúcar',x:1.5},{c:'Extras',n:'Hojas de menta',x:8},{c:'Complementos',n:'Agua con gas',ml:120}],
+      garnish:[{n:'Rama de menta fresca',x:1},{n:'Rodaja de limón',x:1}]},
+    { id:'arnold', nombre:'Arnold Palmer', emoji:'🫖', base:'Sin alcohol',
+      ing:[{c:'Extras',n:'Té helado',ml:120},{c:'Mixers',n:'Limonada',ml:120}],
+      garnish:[{n:'Rodaja de limón',x:1},{n:'Ramita de menta',x:1}]},
+  ]},
+];
+
+const CAT_ORDER = ['Destilados','Espumante','Vermut','Complementos','Mixers y Jugos','Jarabes','Lácteos','Extras','Garnish'];
+const DESTILADOS_CATS = ['Pisco','Ron','Whisky','Gin','Vodka','Tequila'];
+
+function getItem(id) {
+  for (const c of CATS) for (const i of c.items) if (i.id===id) return i;
+}
+
+function toggle(id) {
+  sel.has(id) ? sel.delete(id) : sel.add(id);
+  renderCats(); renderChips(); calcular();
+}
+
+function renderCats() {
+  const el = document.getElementById('cats');
+  el.innerHTML = '';
+  CATS.forEach(cat => {
+    const g = document.createElement('div');
+    g.className = 'cat-group';
+    g.innerHTML = `<div class="cat-label" style="color:${cat.color}">${cat.nombre}</div>`;
+    const grid = document.createElement('div');
+    grid.className = 'cocktails-grid';
+    cat.items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'c-card' + (sel.has(item.id) ? ' selected' : '');
+      card.innerHTML = `<div class="c-check">✓</div><span class="c-emoji">${item.emoji}</span><div class="c-name">${item.nombre}</div><div class="c-base">${item.base}</div>`;
+      card.onclick = () => toggle(item.id);
+      grid.appendChild(card);
+    });
+    g.appendChild(grid);
+    el.appendChild(g);
+  });
+}
+
+function renderChips() {
+  const bar = document.getElementById('chips-bar');
+  document.getElementById('sel-count').textContent = sel.size + ' seleccionado' + (sel.size!==1?'s':'');
+  if (sel.size === 0) { bar.innerHTML = '<span class="chips-empty">Toca un cóctel para agregarlo</span>'; return; }
+  bar.innerHTML = '';
+  sel.forEach(id => {
+    const item = getItem(id);
+    if (!item) return;
+    const c = document.createElement('div');
+    c.className = 'chip';
+    c.innerHTML = `${item.emoji} ${item.nombre} <span class="x">×</span>`;
+    c.onclick = () => toggle(id);
+    bar.appendChild(c);
+  });
+}
+
+function calcular() {
+  const activosCustom = customCocteles.filter(c => c.activo && c.nombre.trim());
+  const totalCocteles = sel.size + activosCustom.length;
+  const total = totalCocteles > 0 ? personas * tpp : 0;
+
+  document.getElementById('n-total').textContent = total;
+  document.getElementById('tip-txt').innerHTML = `<strong>Extra recomendado:</strong> 10–15% más de licores, <strong>${personas*0.5} kg</strong> hielo, limones siempre de más.`;
+
+  if (totalCocteles === 0) {
+    document.getElementById('sp-sub').textContent = 'Selecciona cócteles';
+    document.getElementById('sp-body').innerHTML = '<div class="sp-empty">Ningún cóctel<br>seleccionado aún</div>';
+    return;
+  }
+
+  const perCoctel = Math.round(total / totalCocteles);
+  document.getElementById('sp-sub').textContent = `${personas} personas · ${tpp} tragos c/u · ${total} tragos`;
+
+  // Acumular cócteles clásicos
+  const acum = {};
+  sel.forEach(id => {
+    const item = getItem(id);
+    if (!item) return;
+    item.ing.forEach(ing => {
+      const cat = DESTILADOS_CATS.includes(ing.c) ? 'Destilados'
+                : (ing.c === 'Mixers' || ing.c === 'Frutas') ? 'Mixers y Jugos'
+                : ing.c;
+      if (!acum[ing.n]) acum[ing.n] = { cat, nombre: ing.n, ml: 0, und: 0, jml: ing.jml || 0 };
+      if (ing.ml) acum[ing.n].ml += ing.ml * perCoctel;
+      if (ing.x)  acum[ing.n].und += ing.x * perCoctel;
+    });
+    (item.garnish || []).forEach(g => {
+      if (!acum[g.n]) acum[g.n] = { cat: 'Garnish', nombre: g.n, ml: 0, und: 0, jml: 0 };
+      acum[g.n].und += g.x * perCoctel;
+    });
+  });
+
+  // Acumular cócteles especiales
+  activosCustom.forEach(c => {
+    c.ingredientes.forEach(ing => {
+      if (!ing.nombre.trim()) return;
+      const key = ing.nombre.trim();
+      if (!acum[key]) acum[key] = { cat: ing.categoria, nombre: key, ml: 0, und: 0, jml: 0 };
+      if (ing.unidad === 'ml') acum[key].ml += ing.cantidad * perCoctel;
+      else if (ing.unidad === 'oz') acum[key].ml += ing.cantidad * 29.57 * perCoctel;
+      else acum[key].und += ing.cantidad * perCoctel;
+    });
+  });
+
+  // Agrupar
+  const groups = {};
+  Object.values(acum).forEach(i => {
+    if (!groups[i.cat]) groups[i.cat] = [];
+    groups[i.cat].push(i);
+  });
+  const ordered = [...CAT_ORDER, ...Object.keys(groups)].filter((v,i,a)=>a.indexOf(v)===i && groups[v]);
+
+  let html = '';
+  ordered.forEach(cat => {
+    if (!groups[cat]) return;
+    html += `<div class="p-cat"><div class="p-cat-name">${cat}</div>`;
+    groups[cat].forEach(ing => {
+      html += `<div class="p-row"><span class="p-name">${ing.nombre}</span><span class="p-qty">${fmtQ(ing)}</span></div>`;
+    });
+    html += '</div>';
+  });
+
+  const litrosLic = Object.values(acum).filter(i=>i.cat==='Destilados').reduce((s,i)=>s+i.ml,0)/1000;
+  const totalNombres = sel.size + activosCustom.length;
+
+  html += `<div class="sp-summary">
+    <div class="sum-row"><span>Total tragos</span><span><strong>${total}</strong></span></div>
+    <div class="sum-row"><span>~${perCoctel} de cada cóctel</span><span style="opacity:.25">${totalNombres} cóctel${totalNombres!==1?'es':''}</span></div>
+    <div class="sum-row"><span>Licores base</span><span><strong>~${litrosLic.toFixed(1)} L</strong></span></div>
+    <div class="sum-row"><span>Hielo mínimo</span><span><strong>${personas*0.5} kg</strong></span></div>
+  </div>`;
+
+  document.getElementById('sp-body').innerHTML = html;
+}
+
+function fmtQ(ing) {
+  let p = [];
+  if (ing.ml > 0) {
+    if (ing.ml >= 750) {
+      const bot = Math.ceil(ing.ml/750);
+      p.push(`${(ing.ml/1000).toFixed(1)}L <span class="p-unit">(${bot} bot.)</span>`);
+    } else if (ing.jml > 0) {
+      // Ingrediente de jugo: mostrar ml y entre paréntesis las unidades equivalentes
+      const units = Math.ceil(ing.ml / ing.jml);
+      p.push(`${Math.round(ing.ml)} ml <span class="p-unit">(~${units} und)</span>`);
+    } else {
+      p.push(`${Math.round(ing.ml)} ml`);
+    }
+  }
+  if (ing.und > 0) p.push(`${Math.ceil(ing.und)} <span class="p-unit">und</span>`);
+  return p.join(' + ') || '—';
+}
+
+function cambiar(campo, d) {
+  if (campo==='p') { personas = Math.max(5, personas+d); document.getElementById('n-p').textContent = personas; }
+  if (campo==='t') { tpp = Math.max(1, tpp+d); document.getElementById('n-t').textContent = tpp; }
+  calcular();
+}
+
+function copiar() {
+  if (sel.size===0) { alert('Selecciona al menos un cóctel.'); return; }
+  const total = personas*tpp;
+  const perCoctel = Math.round(total/sel.size);
+  const acum = {};
+  sel.forEach(id => {
+    const item = getItem(id);
+    if (!item) return;
+    item.ing.forEach(ing => {
+      const cat = DESTILADOS_CATS.includes(ing.c) ? 'Destilados'
+                : (ing.c === 'Mixers' || ing.c === 'Frutas') ? 'Mixers y Jugos'
+                : ing.c;
+      if (!acum[ing.n]) acum[ing.n]={cat,nombre:ing.n,ml:0,und:0,jml:ing.jml||0};
+      if (ing.ml) acum[ing.n].ml+=ing.ml*perCoctel;
+      if (ing.x)  acum[ing.n].und+=ing.x*perCoctel;
+    });
+    (item.garnish || []).forEach(g => {
+      if (!acum[g.n]) acum[g.n]={cat:'Garnish',nombre:g.n,ml:0,und:0,jml:0};
+      acum[g.n].und += g.x * perCoctel;
+    });
+  });
+  const groups={};
+  Object.values(acum).forEach(i=>{if(!groups[i.cat])groups[i.cat]=[];groups[i.cat].push(i);});
+  const orderedCopy=[...CAT_ORDER,...Object.keys(groups)].filter((v,i,a)=>a.indexOf(v)===i&&groups[v]);
+
+  let txt = `🍹 LISTA DE COMPRAS — EVENTO\n👥 ${personas} personas · ${tpp} tragos c/u = ${total} tragos\n📅 ${new Date().toLocaleDateString('es-PE')}\n`;
+  txt += `\nCócteles: ${[...sel].map(id=>getItem(id)?.nombre).filter(Boolean).join(', ')}\n`;
+  orderedCopy.forEach(cat=>{
+    if(!groups[cat]) return;
+    txt+=`\n▸ ${cat.toUpperCase()}\n`;
+    groups[cat].forEach(ing=>{
+      let q='';
+      if(ing.ml>=750){q=`${(ing.ml/1000).toFixed(1)} L (~${Math.ceil(ing.ml/750)} botellas)`;}
+      else if(ing.ml>0 && ing.jml>0){q=`${Math.round(ing.ml)} ml (~${Math.ceil(ing.ml/ing.jml)} unidades)`;}
+      else if(ing.ml>0){q=`${Math.round(ing.ml)} ml`;}
+      if(ing.und>0) q+=(q?' + ':'')+`${Math.ceil(ing.und)} unidades`;
+      txt+=`  • ${ing.nombre}: ${q}\n`;
+    });
+  });
+  txt+=`\n💡 EXTRAS\n  • Hielo: ${personas*0.5} kg mínimo\n  • Limones extra siempre\n  • 10-15% más en licores principales`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=document.getElementById('copy-btn');
+    b.textContent='✅ ¡Copiado!';
+    setTimeout(()=>b.textContent='📋 Copiar lista',2000);
+  }).catch(()=>prompt('Copia:',txt));
+}
+
+
+// ─────────────────────────────────────────────────────
+// CÓCTELES ESPECIALES
+// ─────────────────────────────────────────────────────
+let customCocteles = []; // [{id, nombre, activo, ingredientes:[{nombre,cantidad,unidad,categoria}]}]
+let customIdCounter = 0;
+
+const CUSTOM_CATS = ['Destilados','Complementos','Mixers y Jugos','Jarabes','Lácteos','Extras','Garnish'];
+const CUSTOM_UNITS = ['ml','oz','und','g','cdta','cda'];
+
+function addCustom() {
+  const id = 'custom_' + (++customIdCounter);
+  customCocteles.push({
+    id, nombre: '', activo: true,
+    ingredientes: [{ nombre:'', cantidad: 60, unidad:'ml', categoria:'Destilados' }]
+  });
+  renderCustom();
+  calcular();
+}
+
+function removeCustom(id) {
+  customCocteles = customCocteles.filter(c => c.id !== id);
+  renderCustom();
+  calcular();
+}
+
+function toggleCustom(id) {
+  const c = customCocteles.find(x => x.id === id);
+  if (c) { c.activo = !c.activo; renderCustom(); calcular(); }
+}
+
+function addIngrediente(id) {
+  const c = customCocteles.find(x => x.id === id);
+  if (c) { c.ingredientes.push({ nombre:'', cantidad:30, unidad:'ml', categoria:'Mixers y Jugos' }); renderCustom(); }
+}
+
+function removeIngrediente(id, idx) {
+  const c = customCocteles.find(x => x.id === id);
+  if (c) { c.ingredientes.splice(idx, 1); renderCustom(); calcular(); }
+}
+
+function updateCustom(id, field, value) {
+  const c = customCocteles.find(x => x.id === id);
+  if (c) { c[field] = value; calcular(); }
+}
+
+function updateIng(id, idx, field, value) {
+  const c = customCocteles.find(x => x.id === id);
+  if (c && c.ingredientes[idx]) {
+    c.ingredientes[idx][field] = field === 'cantidad' ? (parseFloat(value) || 0) : value;
+    calcular();
+  }
+}
+
+function renderCustom() {
+  const list = document.getElementById('custom-list');
+  list.innerHTML = '';
+
+  customCocteles.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'custom-card' + (c.activo ? ' active' : '');
+
+    // Top row
+    const topHTML = `
+      <div class="custom-card-top">
+        <input class="custom-name-input" placeholder="Nombre del cóctel…" value="${c.nombre}"
+          oninput="updateCustom('${c.id}','nombre',this.value)">
+        <button class="custom-toggle ${c.activo ? 'on' : ''}" onclick="toggleCustom('${c.id}')">
+          <span class="dot"></span>${c.activo ? 'Incluido' : 'Excluido'}
+        </button>
+        <button class="custom-delete" onclick="removeCustom('${c.id}')" title="Eliminar">✕</button>
+      </div>`;
+
+    // Ingredients
+    let ingsHTML = '<div class="ing-list">';
+    c.ingredientes.forEach((ing, idx) => {
+      const catOptions = CUSTOM_CATS.map(cat =>
+        `<option value="${cat}" ${ing.categoria === cat ? 'selected' : ''}>${cat}</option>`
+      ).join('');
+      const unitOptions = CUSTOM_UNITS.map(u =>
+        `<option value="${u}" ${ing.unidad === u ? 'selected' : ''}>${u}</option>`
+      ).join('');
+
+      ingsHTML += `
+        <div class="ing-row">
+          <input class="ing-input i-name" placeholder="Ingrediente…" value="${ing.nombre}"
+            oninput="updateIng('${c.id}',${idx},'nombre',this.value)">
+          <input class="ing-input i-amt" type="number" min="0" step="1" value="${ing.cantidad}"
+            oninput="updateIng('${c.id}',${idx},'cantidad',this.value)">
+          <select class="ing-select" onchange="updateIng('${c.id}',${idx},'unidad',this.value)">${unitOptions}</select>
+          <select class="ing-select" onchange="updateIng('${c.id}',${idx},'categoria',this.value)">${catOptions}</select>
+          <button class="ing-remove" onclick="removeIngrediente('${c.id}',${idx})">✕</button>
+        </div>`;
+    });
+    ingsHTML += `</div>
+      <button class="add-ing-btn" onclick="addIngrediente('${c.id}')">＋ Ingrediente</button>`;
+
+    div.innerHTML = topHTML + ingsHTML;
+    list.appendChild(div);
+  });
+}
+
+
+// Init — preseleccionar los del pedido original
+['chilcano','chilcanoM','cuba_libre','whisky_solo','gin_tonic','vodka_tonic','screwdriver'].forEach(id=>sel.add(id));
+renderCats(); renderChips(); calcular();
+</script>
+</body>
+</html>
