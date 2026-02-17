@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Cócteles "El Papu"</title>
+<title>Calculadora de Cócteles - Johel García</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -261,6 +261,7 @@ h1 em { font-style: italic; color: var(--accent); }
   <div class="custom-head">
     <h2>Cócteles Especiales</h2>
     <span class="custom-badge">✦ Tu receta</span>
+    <button onclick="resetTodo()" style="margin-left:auto;font-family:'Outfit',sans-serif;font-size:11px;background:none;border:1px solid var(--border);border-radius:20px;padding:4px 12px;color:var(--ink2);cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='#c0392b';this.style.color='#c0392b'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--ink2)'">🗑 Limpiar todo</button>
   </div>
   <div class="custom-list" id="custom-list"></div>
   <button class="add-custom-btn" onclick="addCustom()">＋ Agregar cóctel especial</button>
@@ -711,9 +712,82 @@ function renderCustom() {
 }
 
 
-// Init — preseleccionar los del pedido original
-['chilcano','chilcanoM','cuba_libre','whisky_solo','gin_tonic','vodka_tonic','screwdriver'].forEach(id=>sel.add(id));
-renderCats(); renderChips(); calcular();
+function resetTodo() {
+  if (!confirm('¿Limpiar toda la selección y cócteles especiales?')) return;
+  sel.clear();
+  customCocteles = [];
+  customIdCounter = 0;
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  renderCats(); renderChips(); renderCustom(); calcular();
+}
+
+// ─────────────────────────────────────────────────────
+// PERSISTENCIA — localStorage
+// ─────────────────────────────────────────────────────
+const STORAGE_KEY = 'bar_calculadora_v1';
+
+function guardarEstado() {
+  try {
+    const estado = {
+      personas,
+      tpp,
+      seleccionados: [...sel],
+      customCocteles,
+      customIdCounter
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+  } catch(e) { /* sin soporte */ }
+}
+
+function cargarEstado() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const estado = JSON.parse(raw);
+    if (estado.personas) { personas = estado.personas; document.getElementById('n-p').textContent = personas; }
+    if (estado.tpp)      { tpp = estado.tpp;           document.getElementById('n-t').textContent = tpp; }
+    if (Array.isArray(estado.seleccionados)) estado.seleccionados.forEach(id => sel.add(id));
+    if (Array.isArray(estado.customCocteles)) customCocteles = estado.customCocteles;
+    if (estado.customIdCounter) customIdCounter = estado.customIdCounter;
+    return true;
+  } catch(e) { return false; }
+}
+
+// Parchear todas las funciones que modifican estado para que guarden automáticamente
+const _orig_toggle         = toggle;
+const _orig_cambiar        = cambiar;
+const _orig_addCustom      = addCustom;
+const _orig_removeCustom   = removeCustom;
+const _orig_toggleCustom   = toggleCustom;
+const _orig_addIngrediente = addIngrediente;
+const _orig_removeIngrediente = removeIngrediente;
+const _orig_updateCustom   = updateCustom;
+const _orig_updateIng      = updateIng;
+
+toggle = (id) => { _orig_toggle(id); guardarEstado(); };
+cambiar = (c,d) => { _orig_cambiar(c,d); guardarEstado(); };
+addCustom = () => { _orig_addCustom(); guardarEstado(); };
+removeCustom = (id) => { _orig_removeCustom(id); guardarEstado(); };
+toggleCustom = (id) => { _orig_toggleCustom(id); guardarEstado(); };
+addIngrediente = (id) => { _orig_addIngrediente(id); guardarEstado(); };
+removeIngrediente = (id,idx) => { _orig_removeIngrediente(id,idx); guardarEstado(); };
+updateCustom = (id,f,v) => { _orig_updateCustom(id,f,v); guardarEstado(); };
+updateIng = (id,idx,f,v) => { _orig_updateIng(id,idx,f,v); guardarEstado(); };
+
+// ─────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────
+cargarEstado();
+renderCats();
+renderChips();
+renderCustom();
+calcular();
+<footer>
+  <div style="background-color:#333; color:#fff; padding:20px; text-align:center;">
+    <p>&copy; 2026 Spix Tech | Todos los derechos reservados.</p>
+ </div>
+</footer>
+
 </script>
 </body>
 </html>
