@@ -465,7 +465,7 @@ function calcular() {
   const total = totalCocteles > 0 ? personas * tpp : 0;
 
   document.getElementById('n-total').textContent = total;
-  document.getElementById('tip-txt').innerHTML = `<strong>Extra recomendado:</strong> 10–15% más de licores, <strong>${personas*0.5} kg</strong> hielo, limones siempre de más.`;
+  document.getElementById('tip-txt').innerHTML = `<strong>Extra recomendado:</strong> 10–15% más de licores, Extra de hielo, limones siempre de más.`;
 
   if (totalCocteles === 0) {
     document.getElementById('sp-sub').textContent = 'Selecciona cócteles';
@@ -783,5 +783,6 @@ renderChips();
 renderCustom();
 calcular();
 </script>
+
 </body>
 </html>
